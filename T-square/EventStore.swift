@@ -12,13 +12,119 @@ final class EventStore: ObservableObject {
     @Published var events: [Event] = []
     private var cancellables = Set<AnyCancellable>()
 
+    // MARK: - New Properties for V2
+    var categories: [String] {
+        ["All", "Music", "Sports", "Food", "Arts", "Community"]
+    }
+    
+    var trendingEvents: [Event] {
+        // Just return the first 5 events as trending for now
+        Array(events.prefix(5))
+    }
+    
+    var upcomingEvents: [Event] {
+        // Return the rest as upcoming
+        if events.count > 5 {
+            return Array(events.dropFirst(5))
+        }
+        return events
+    }
+
     init() {
+        loadMockData()
         fetchAll()
+    }
+
+    /// Load mock data with images for development/demo
+    private func loadMockData() {
+        let mockEvents = [
+            Event(
+                title: "Spring Music Festival",
+                date: Calendar.current.date(byAdding: .day, value: 5, to: Date()),
+                location: "Oxford Commons",
+                description: "Enjoy live music from local artists",
+                source: "Local Events",
+                category: "Music",
+                imageURL: URL(string: "https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=400&h=300&fit=crop"),
+                price: "Free"
+            ),
+            Event(
+                title: "Farmers Market",
+                date: Calendar.current.date(byAdding: .day, value: 2, to: Date()),
+                location: "Uptown Square",
+                description: "Fresh produce and local goods",
+                source: "Local Events",
+                category: "Community",
+                imageURL: URL(string: "https://images.unsplash.com/photo-1488459716781-6c0ee0e5af6d?w=400&h=300&fit=crop"),
+                price: "Free"
+            ),
+            Event(
+                title: "Football Game: Miami vs. Rivals",
+                date: Calendar.current.date(byAdding: .day, value: 10, to: Date()),
+                location: "Miami Stadium",
+                description: "Cheer on the Redhawks!",
+                source: "Sports",
+                category: "Sports",
+                imageURL: URL(string: "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=400&h=300&fit=crop"),
+                price: "$15"
+            ),
+            Event(
+                title: "Food Truck Festival",
+                date: Calendar.current.date(byAdding: .day, value: 7, to: Date()),
+                location: "Uptown Park",
+                description: "Taste food from around the world",
+                source: "Food",
+                category: "Food",
+                imageURL: URL(string: "https://images.unsplash.com/photo-1555939594-58d7cb561ce1?w=400&h=300&fit=crop"),
+                price: "$5-20"
+            ),
+            Event(
+                title: "Art Gallery Opening",
+                date: Calendar.current.date(byAdding: .day, value: 3, to: Date()),
+                location: "Downtown Art Center",
+                description: "Featuring local artists and sculptures",
+                source: "Arts",
+                category: "Arts",
+                imageURL: URL(string: "https://images.unsplash.com/photo-1578926078328-123c695634ce?w=400&h=300&fit=crop"),
+                price: "Free"
+            ),
+            Event(
+                title: "Yoga in the Park",
+                date: Calendar.current.date(byAdding: .day, value: 1, to: Date()),
+                location: "Central Park",
+                description: "Morning yoga session for all levels",
+                source: "Wellness",
+                category: "Community",
+                imageURL: URL(string: "https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=400&h=300&fit=crop"),
+                price: "Free"
+            ),
+            Event(
+                title: "Concert: Local Band Night",
+                date: Calendar.current.date(byAdding: .day, value: 8, to: Date()),
+                location: "The Tavern",
+                description: "Support local musicians",
+                source: "Music",
+                category: "Music",
+                imageURL: URL(string: "https://images.unsplash.com/photo-1487180144351-b8472da7d491?w=400&h=300&fit=crop"),
+                price: "$10"
+            ),
+            Event(
+                title: "Community Coffee & Chat",
+                date: Calendar.current.date(byAdding: .day, value: 4, to: Date()),
+                location: "Coffee Corner",
+                description: "Meet your neighbors and make new friends",
+                source: "Community",
+                category: "Community",
+                imageURL: URL(string: "https://images.unsplash.com/photo-1495474472645-4ceb193603c0?w=400&h=300&fit=crop"),
+                price: "Free"
+            )
+        ]
+        
+        events.append(contentsOf: mockEvents)
     }
 
     /// Kick off fetching from every known source.
     func fetchAll() {
-        events.removeAll()
         let sources = [
             "https://events.miamioh.edu/api/2/events",
             "https://oxfordcc.org/calendar/",
